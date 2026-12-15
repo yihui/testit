@@ -270,23 +270,26 @@ test_pkg = function(package = pkg_name(), dir = NULL, filter = NULL, update = NA
     dir.create(lib_new <- tempfile('R-lib-'))
     .env$lib_new = norm_path(lib_new)
     message(
-      "Installing '", package, "' to ", short_temp(lib_new), ' for testing... ',
+      "Installing '", package, "' to ", short_temp(lib_new), ' for testing...',
       appendLF = FALSE
     )
     res = system2(
       file.path(R.home('bin'), 'R'), c(
         'CMD', 'INSTALL', paste0('--library=', lib_new),
         '--no-help', '--no-staged-install', '--no-test-load', pkg_root
-      ), stdout = FALSE, stderr = FALSE
+      ), stdout = TRUE, stderr = TRUE
     )
-    message(if (res == 0) {
+    if (is.null(attr(res, 'status'))) {
       .libPaths(c(lib_new, lib_old))
       if (!is.na(i <- match(paste0('package:', package), search())))
         detach(pos = i, unload = TRUE, force = TRUE)
       # remember it so later test_pkg() calls in this session don't reinstall
       .env$installed = c(.env$installed, package)
-      'Done.'
-    } else 'Failed.')
+      message(' Done.')
+    } else {
+      if (length(res)) message(one_string(c('', res)))
+      stop('Installation failed.', call. = FALSE)
+    }
   }
 
   if (is.null(dir)) dir = c('testit', 'tests/testit')
@@ -519,4 +522,3 @@ quietly = function(expr) {
     warning = function(w) invokeRestart('muffleWarning')
   )
 }
-
