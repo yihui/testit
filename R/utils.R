@@ -187,6 +187,7 @@ test_snap = function(f, env, update = NA) {
       # no output block, add one
       new_blocks[[length(new_blocks) + 1]] = list(type = '', content = out)
       changed = TRUE
+      if (!isTRUE(update) && is.null(pos)) pos = block$line
     } else {
       expected_lines = blocks[[k]]$content
       if (identical(out, expected_lines)) next

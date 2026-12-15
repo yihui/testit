@@ -1,5 +1,7 @@
 # CHANGES IN testit VERSION 1.4
 
+- `test_snap()` now fails for R code blocks that have no corresponding output block unless snapshots are being updated (thanks, @nanxstats, #39).
+
 - `test_pkg()` now stops when package installation fails and reports the `R CMD INSTALL` output instead of continuing with a previously installed copy (thanks, @nanxstats, #38).
 
 - Error messages from failed tests now point to the line in the test file, even when the failing code comes from a package installed with `R_KEEP_PKG_SOURCE=yes` (previously the location could be an internal source file such as `testit.R#347`).

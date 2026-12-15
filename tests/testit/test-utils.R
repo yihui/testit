@@ -71,6 +71,8 @@ assert('test_snap() inserts missing output block before a later code block with 
     '```r', '2 + 2', '```',
     '```', '[1] 4', '```'
   ), f)
+  (length(test_snap(f, env, update = FALSE)) > 0)
+  (has_match(readLines(f, warn = FALSE), !'(?m)^\\[1\\] 2$'))
   suppressMessages(test_snap(f, env, update = TRUE))
   lines = readLines(f, warn = FALSE)
   # output for first block must have been inserted
