@@ -1,3 +1,6 @@
+# CHANGES IN testit VERSION 1.5
+
+
 # CHANGES IN testit VERSION 1.4
 
 - `test_snap()` now fails for R code blocks that have no corresponding output block unless snapshots are being updated (thanks, @nanxstats, #39).
