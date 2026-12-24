@@ -78,6 +78,39 @@ available_dir = function(dirs) {
 # a compact way to display tempfile()
 short_temp = function(x) paste0('tempdir()/', basename(x))
 
+# unload DLLs loaded from a temp library and delete it; if it cannot be removed,
+# report enough details to figure out why
+cleanup_lib = function(lib) {
+  prefix = paste0(lib, .Platform$file.sep)
+  dlls = getLoadedDLLs()
+  info = lapply(dlls, function(d) {
+    p = norm_path(d[['path']], mustWork = FALSE)
+    if (!starts_with(p, prefix)) return()
+    err = tryCatch(dyn.unload(d[['path']]), error = conditionMessage)
+    c(name = d[['name']], path = d[['path']], norm = p, err = if (is.character(err)) err else '')
+  })
+  info = Filter(Negate(is.null), info)
+  res = unlink(lib, recursive = TRUE, force = TRUE)
+  if (dir_exists(lib)) {
+    left = list.files(lib, recursive = TRUE, all.files = TRUE, include.dirs = TRUE)
+    still = vapply(names(dlls), function(n) {
+      p = dlls[[n]][['path']]
+      starts_with(norm_path(p, mustWork = FALSE), prefix)
+    }, logical(1))
+    message(one_string(c(
+      paste0('-- Failed to clean up ', lib, ' (unlink() returned ', res, ') --'),
+      paste0('R ', getRversion(), ' on ', R.version$platform),
+      'DLLs matched under lib (path | normalized | unload error):',
+      vapply(info, function(i) paste(' ', i['path'], '|', i['norm'], '|', i['err']), ''),
+      'DLLs still loaded from lib after unloading:',
+      names(still)[still],
+      'DLLs loaded (name | path):',
+      paste(' ', names(dlls), '|', vapply(dlls, function(d) d[['path']], '')),
+      'Files left in lib:', paste(' ', left)
+    )))
+  }
+}
+
 cleanup_msg = function(path) message(
   if (dir_exists(path)) 'Failed to clean' else 'Cleaned', ' up ', short_temp(path)
 )
