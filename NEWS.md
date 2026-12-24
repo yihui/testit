@@ -1,5 +1,6 @@
 # CHANGES IN testit VERSION 1.5
 
+- When the temporary library created by `test_pkg()` cannot be removed at the end of the R session (e.g., a DLL in it is still loaded), diagnostics are now reported to help identify the cause, and all DLLs loaded from the library are unloaded before it is deleted.
 
 # CHANGES IN testit VERSION 1.4
 
