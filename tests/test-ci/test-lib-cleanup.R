@@ -17,14 +17,14 @@ assert('test_pkg() removes its temp library when the package has compiled code',
     sprintf('useDynLib(%s, .registration = TRUE)', pkg), 'export(answer)'
   ), file.path(path, 'NAMESPACE'))
   writeLines(
-    sprintf("answer = function() .Call('answer', PACKAGE = '%s')", pkg),
+    sprintf("answer = function() .Call('c_answer', PACKAGE = '%s')", pkg),
     file.path(path, 'R', 'a.R')
   )
   writeLines(c(
     '#include <Rinternals.h>', '#include <R_ext/Rdynload.h>',
     'SEXP answer(void) { return ScalarInteger(42); }',
     'static const R_CallMethodDef calls[] = {',
-    '  {"answer", (DL_FUNC) &answer, 0}, {NULL, NULL, 0}', '};',
+    '  {"c_answer", (DL_FUNC) &answer, 0}, {NULL, NULL, 0}', '};',
     sprintf('void R_init_%s(DllInfo *dll) {', pkg),
     '  R_registerRoutines(dll, NULL, calls, NULL, NULL);', '}'
   ), file.path(path, 'src', 'init.c'))
